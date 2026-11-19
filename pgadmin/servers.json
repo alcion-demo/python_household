@@ -1,0 +1,16 @@
+
+{
+    "Servers": {
+        "1": {
+            "Name": "Household Accounts",
+            "Group": "Servers",
+            "Host": "db",
+            "Port": 5432,
+            "MaintenanceDB": "householdaccounts",
+            "Username": "householdaccounts",
+            "SSLMode": "prefer",
+            "PassFile": "/pgpass"
+        }
+    }
+}
+
