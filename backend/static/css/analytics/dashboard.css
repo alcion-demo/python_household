@@ -1,0 +1,129 @@
+/* ダッシュボード全体 */
+.dashboard {
+    max-width: 1600px;
+    margin: 0 auto;
+    color: #e2e8f0;
+}
+
+/* ページタイトル */
+.dashboard-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.dashboard-subtitle {
+    color: #94a3b8;
+    font-size: 0.875rem;
+}
+
+/* 支出カード共通 */
+.expense-card,
+.total-card {
+    border-radius: 12px;
+    height: 100%;
+}
+
+.expense-card {
+    background: #172235;
+    border: 1px solid #29384d;
+    transition: border-color 0.2s ease;
+}
+
+.expense-card:hover {
+    border-color: #3b82f6;
+}
+
+.expense-card .card-body,
+.total-card .card-body {
+    padding: 1.25rem;
+}
+
+/* 金額表示共通 */
+.expense-label {
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+}
+
+.expense-amount {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    margin: 0;
+}
+
+/* カテゴリカード */
+.expense-card .expense-label {
+    color: #94a3b8;
+}
+
+.expense-card .expense-amount {
+    color: #f1f5f9;
+}
+
+/* 合計カード */
+.total-card {
+    background: #172b49;
+    border: 1px solid #2563eb;
+}
+
+.total-card .expense-label {
+    color: #93c5fd;
+}
+
+.total-card .expense-amount {
+    color: #60a5fa;
+}
+
+/* グラフセクション */
+.dashboard-section {
+    background: #172235;
+    border: 1px solid #29384d;
+    border-radius: 12px;
+}
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.chart-placeholder {
+    min-height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+}
+
+/* 年月入力 */
+.month-input {
+    width: 190px;
+    background-color: #172235;
+    border: 1px solid #334155;
+    color: #f1f5f9;
+    border-radius: 8px;
+}
+
+.month-input:focus {
+    background-color: #172235;
+    color: #f1f5f9;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.15);
+}
+
+/* スマートフォン */
+@media (max-width: 576px) {
+    .dashboard-title {
+        font-size: 1.25rem;
+    }
+
+    .expense-card .card-body,
+    .total-card .card-body {
+        padding: 1rem;
+    }
+
+    .expense-amount {
+        font-size: 1.15rem;
+    }
+}

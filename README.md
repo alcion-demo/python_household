@@ -112,7 +112,7 @@ curl -L https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css 
 curl -L https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js \
   -o backend/static/vendor/bootstrap/bootstrap.bundle.min.js
 
-``
+```
 ### 8. Nginxで静的ファイルを配信する設定
 ```
 docker compose exec app python manage.py collectstatic --noinput

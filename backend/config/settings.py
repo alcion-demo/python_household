@@ -17,6 +17,11 @@ ALLOWED_HOSTS = [
     "127.0.0.1",
 ]
 
+# CSRF信頼済みオリジン
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:8001",
+]
+
 # Application
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -25,6 +30,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "apps.accounts.apps.AccountsConfig",
+    "apps.analytics.apps.AnalyticsConfig",
 ]
 
 MIDDLEWARE = [
@@ -93,8 +100,6 @@ USE_TZ = True
 # Static files
 STATIC_URL = "/static/"
 
-STATIC_ROOT = BASE_DIR / "staticfiles"
-
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
@@ -106,5 +111,5 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Authentication
 LOGIN_URL = "/accounts/login/"
-LOGIN_REDIRECT_URL = "/admin/"
+LOGIN_REDIRECT_URL = "/dashboard/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"

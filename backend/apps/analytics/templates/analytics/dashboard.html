@@ -1,0 +1,156 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ダッシュボード | 家計簿アプリ{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/analytics/dashboard.css' %}">
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard">
+
+    <!-- ヘッダー -->
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-4">
+
+        <div>
+            <h1 class="dashboard-title mb-1">
+                ダッシュボード
+            </h1>
+            <p class="dashboard-subtitle mb-0">
+                家計の支出状況を確認できます
+            </p>
+        </div>
+
+        <button class="btn btn-outline-primary btn-sm" disabled>
+            Excel出力
+        </button>
+
+    </div>
+
+
+    <!-- 月切り替え -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+
+        <a href="?month={{ previous_month|date:'Y-m' }}"
+           class="btn btn-outline-secondary btn-sm">
+            前月
+        </a>
+
+        <form method="get">
+            <input
+                type="month"
+                name="month"
+                value="{{ selected_month|date:'Y-m' }}"
+                class="form-control form-control-sm month-input"
+                onchange="this.form.submit()"
+            >
+        </form>
+
+        <a href="?month={{ next_month|date:'Y-m' }}"
+           class="btn btn-outline-secondary btn-sm">
+            次月
+        </a>
+
+        {% if not is_current_month %}
+            <a href="{% url 'analytics:dashboard' %}"
+               class="btn btn-primary btn-sm">
+                今月
+            </a>
+        {% endif %}
+
+    </div>
+
+
+    <!-- 支出カード -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="expense-card">
+                <div class="card-body">
+                    <p class="expense-label">食費</p>
+                    <p class="expense-amount">0円</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="expense-card">
+                <div class="card-body">
+                    <p class="expense-label">雑費</p>
+                    <p class="expense-amount">0円</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="expense-card">
+                <div class="card-body">
+                    <p class="expense-label">交通費</p>
+                    <p class="expense-amount">0円</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="expense-card">
+                <div class="card-body">
+                    <p class="expense-label">光熱費</p>
+                    <p class="expense-amount">0円</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="expense-card">
+                <div class="card-body">
+                    <p class="expense-label">通信費</p>
+                    <p class="expense-amount">0円</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4 col-xl-2">
+            <div class="total-card">
+                <div class="card-body">
+                    <p class="expense-label">月間支出合計</p>
+                    <p class="expense-amount">0円</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- グラフ -->
+    <div class="dashboard-section mb-4">
+
+        <div class="p-3 p-md-4">
+
+            <div class="mb-3">
+                <h2 class="section-title mb-1">
+                    支出推移
+                </h2>
+                <p class="dashboard-subtitle mb-0">
+                    カテゴリ別・日別の支出状況
+                </p>
+            </div>
+
+            <div class="chart-placeholder">
+                <p class="mb-0">
+                    グラフは次のステップで実装します
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
