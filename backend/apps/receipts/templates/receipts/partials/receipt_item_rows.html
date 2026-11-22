@@ -1,0 +1,50 @@
+
+{% for item_form in formset %}
+<tr>
+    <td class="text-center">
+        {{ forloop.counter }}
+
+        {% for hidden in item_form.hidden_fields %}
+            {{ hidden }}
+        {% endfor %}
+    </td>
+
+    <td>
+        {{ item_form.product_name }}
+        {% for error in item_form.product_name.errors %}
+            <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+    </td>
+
+    <td>
+        {{ item_form.quantity }}
+        {% for error in item_form.quantity.errors %}
+            <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+    </td>
+
+    <td>
+        {{ item_form.unit_price }}
+        {% for error in item_form.unit_price.errors %}
+            <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+    </td>
+
+    <td class="text-end">
+        <span class="item-subtotal">0</span>
+    </td>
+
+    <td class="text-center">
+        {% if formset.can_delete %}
+            <div class="d-none">
+                {{ item_form.DELETE }}
+            </div>
+
+            <button type="button"
+                    class="btn btn-outline-danger btn-sm js-delete-item">
+                削除
+            </button>
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}

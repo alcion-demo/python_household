@@ -28,4 +28,5 @@ urlpatterns = [
         name="logout",
     ),
     path("dashboard/", include("apps.analytics.urls")),
+    path("receipts/", include("apps.receipts.urls")),
 ]

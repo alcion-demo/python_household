@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+
+{% block title %}レシート登録 | 家計簿アプリ{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 1100px;">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">
+            {% if is_edit %}
+                レシート編集
+            {% else %}
+                レシート登録
+            {% endif %}
+        </h2>
+        <p class="text-secondary mb-0">
+            購入した商品と金額を入力してください。
+        </p>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.errors or formset.errors %}
+            <div class="alert alert-danger" role="alert">
+                入力内容にエラーがあります。各項目を確認してください。
+            </div>
+        {% endif %}
+
+        <!-- 購入日 -->
+        <section class="mb-4">
+            <h5 class="fw-bold mb-3">購入日</h5>
+
+            <div class="form-control-plaintext">
+                <span class="fs-5">
+                    {{ purchase_date|date:"Y-m-d" }}
+                </span>
+            </div>
+
+            <small class="text-secondary">
+                カレンダーで選択した日付です。
+            </small>
+        </section>
+
+        <hr>
+
+        <!-- レシート情報 -->
+        <section class="mb-4">
+            <h5 class="fw-bold mb-3">レシート情報</h5>
+
+            <div class="mb-3">
+                {{ form.store_name.label_tag }}
+                {{ form.store_name }}
+
+                {% for error in form.store_name.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                {{ form.total_amount.label_tag }}
+                {{ form.total_amount }}
+
+                {% for error in form.total_amount.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                {{ form.memo.label_tag }}
+                {{ form.memo }}
+
+                {% for error in form.memo.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- 購入明細 -->
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">購入明細</h5>
+
+                <button type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        hx-get="{% url 'receipts:item_add' %}"
+                        hx-swap="none">
+                    ＋ 明細を追加
+                </button>
+            </div>
+
+            {{ formset.management_form }}
+
+            {% if formset.non_form_errors %}
+                <div class="alert alert-danger mb-3">
+                    {% for error in formset.non_form_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="table-responsive">
+                <table class="table table-dark table-bordered align-middle mb-0">
+                    <thead>
+                        <tr class="text-center">
+                            <th style="width: 55px;">No.</th>
+                            <th>商品名</th>
+                            <th style="width: 100px;">数量</th>
+                            <th style="width: 150px;">単価（円）</th>
+                            <th style="width: 130px;">小計（円）</th>
+                            <th style="width: 80px;">操作</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="receipt-items">
+                        {% include "receipts/partials/receipt_item_rows.html" %}
+                    </tbody>
+                </table>
+            </div>
+
+            <small class="text-secondary d-block mt-2">
+                商品明細は1件以上登録できます。
+            </small>
+        </section>
+
+        <hr>
+
+        <!-- 金額確認 -->
+        <section class="mb-4">
+            <h5 class="fw-bold mb-3">金額の確認</h5>
+
+            <div class="bg-body-secondary rounded p-3">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>明細小計</span>
+                    <strong id="items-total">0 円</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>レシート記載の合計</span>
+                    <strong id="receipt-total">未入力</strong>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between">
+                    <span>差額（合計 − 明細小計）</span>
+                    <strong id="difference">未計算</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- 操作ボタン -->
+        <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'receipts:list' purchase_date|date:'Y-m-d' %}"
+            class="btn btn-outline-secondary">
+                キャンセル
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                {% if is_edit %}
+                    レシートを更新
+                {% else %}
+                    レシートを登録
+                {% endif %}
+            </button>
+        </div>
+
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+
+
+function renumberReceiptItems() {
+    const rows = document.querySelectorAll(
+        "#receipt-items tr:not(.d-none)"
+    );
+
+    rows.forEach((row, idx) => {
+        const noCell = row.querySelector("td:first-child");
+
+        if (!noCell) return;
+
+        const textNode = Array.from(noCell.childNodes).find(
+            node =>
+                node.nodeType === Node.TEXT_NODE &&
+                node.textContent.trim() !== ""
+        );
+
+        if (textNode) {
+            textNode.textContent = ` ${idx + 1} `;
+        }
+    });
+}
+
+document.getElementById("receipt-items")
+    .addEventListener("click", function(event) {
+
+        const button = event.target.closest(".js-delete-item");
+
+        if (!button) return;
+
+        const row = button.closest("tr");
+
+        const deleteInput = row.querySelector(
+            'input[name$="-DELETE"]'
+        );
+
+        if (!deleteInput) return;
+
+        // Djangoに削除を伝える
+        deleteInput.checked = true;
+
+        // 画面から行を隠す（DOMからは削除しない）
+        row.classList.add("d-none");
+
+        // 表示番号を振り直す
+        renumberReceiptItems();
+
+        // 金額計算側にも変更を通知
+        deleteInput.dispatchEvent(
+            new Event("change", { bubbles: true })
+        );
+    });
+
+// 金額計算
+function calculateReceiptTotal() {
+    const rows = document.querySelectorAll("#receipt-items tr");
+
+    let itemsTotal = 0;
+
+    rows.forEach(row => {
+        const quantityInput = row.querySelector(
+            'input[name$="-quantity"]'
+        );
+
+        const priceInput = row.querySelector(
+            'input[name$="-unit_price"]'
+        );
+
+        const deleteInput = row.querySelector(
+            'input[name$="-DELETE"]'
+        );
+
+        const subtotalElement = row.querySelector(".item-subtotal");
+
+        if (!quantityInput || !priceInput || !subtotalElement) {
+            return;
+        }
+
+        // 削除対象は計算しない
+        if (deleteInput && deleteInput.checked) {
+            subtotalElement.textContent = "0";
+            return;
+        }
+
+        const quantity = Number(quantityInput.value) || 0;
+        const price = Number(priceInput.value) || 0;
+
+        const subtotal = quantity * price;
+
+        subtotalElement.textContent =
+            Math.round(subtotal).toLocaleString("ja-JP");
+
+        itemsTotal += subtotal;
+    });
+
+    const receiptTotalInput =
+        document.querySelector('[name="total_amount"]');
+
+    const itemsTotalElement =
+        document.getElementById("items-total");
+
+    const receiptTotalElement =
+        document.getElementById("receipt-total");
+
+    const differenceElement =
+        document.getElementById("difference");
+
+    const formatYen = value =>
+        Math.round(value).toLocaleString("ja-JP") + " 円";
+
+    // 明細合計
+    itemsTotalElement.textContent = formatYen(itemsTotal);
+
+    // レシート合計
+    if (!receiptTotalInput || receiptTotalInput.value.trim() === "") {
+        receiptTotalElement.textContent = "未入力";
+        differenceElement.textContent = "未計算";
+        return;
+    }
+
+    const receiptTotal = Number(receiptTotalInput.value);
+
+    if (!Number.isFinite(receiptTotal)) {
+        receiptTotalElement.textContent = "未入力";
+        differenceElement.textContent = "未計算";
+        return;
+    }
+
+    receiptTotalElement.textContent = formatYen(receiptTotal);
+
+    // 差額
+    const difference = receiptTotal - itemsTotal;
+
+    differenceElement.textContent =
+        (difference > 0 ? "+" : "") + formatYen(difference);
+}
+
+
+// 数量・単価・レシート合計の変更を監視
+document.addEventListener("input", function(event) {
+    if (
+        event.target.matches(
+            '#receipt-items input, [name="total_amount"]'
+        )
+    ) {
+        calculateReceiptTotal();
+    }
+});
+
+document.addEventListener("change", function(event) {
+    if (
+        event.target.matches(
+            '#receipt-items input, [name="total_amount"]'
+        )
+    ) {
+        calculateReceiptTotal();
+    }
+});
+
+
+// HTMXで明細を追加したとき
+document.body.addEventListener("htmx:afterRequest", function(event) {
+    if (!event.detail.successful) {
+        return;
+    }
+
+    if (
+        event.detail.pathInfo.requestPath !==
+        "{% url 'receipts:item_add' %}"
+    ) {
+        return;
+    }
+
+    const totalForms =
+        document.getElementById("id_items-TOTAL_FORMS");
+
+    const index = parseInt(totalForms.value, 10);
+
+    const html = event.detail.xhr.responseText
+        .replaceAll("__prefix__", index)
+        .replaceAll("__number__", index + 1);
+
+    document.getElementById("receipt-items")
+        .insertAdjacentHTML("beforeend", html);
+
+    totalForms.value = index + 1;
+
+    renumberReceiptItems();
+    calculateReceiptTotal();
+});
+
+
+// 初期表示時にも計算
+document.addEventListener("DOMContentLoaded", function() {
+    renumberReceiptItems();
+    calculateReceiptTotal();
+});
+
+</script>
+{% endblock %}
+
+
