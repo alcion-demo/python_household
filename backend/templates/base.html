@@ -9,6 +9,8 @@
 
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
     {% block extra_css %}{% endblock %}
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
 </head>
 <body class="min-vh-100">
 
@@ -49,10 +51,34 @@
 </header>
 
 <main class="container-fluid py-4">
+
+    <!-- Djangoメッセージ表示 -->
+    {% if messages %}
+        <div class="container mb-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                     role="alert">
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="閉じる">
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     {% block content %}{% endblock %}
+
 </main>
 
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+
+<!-- HTMX -->
+<script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+
 {% block extra_js %}{% endblock %}
 
 </body>

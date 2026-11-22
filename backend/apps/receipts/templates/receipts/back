@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <h2 class="mb-3">レシート登録</h2>
+
+    <p class="text-secondary">
+        購入した商品と金額を入力してください。
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- 購入日 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">購入日</h5>
+                <p class="mb-0">
+                    {{ purchase_date|date:"Y-m-d" }}
+                </p>
+                <small class="text-secondary">
+                    カレンダーで選択した日付です。
+                </small>
+            </div>
+        </div>
+
+        <!-- レシート情報 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">レシート情報</h5>
+
+                <div class="mb-3">
+                    {{ form.store_name.label_tag }}
+                    {{ form.store_name }}
+                    {{ form.store_name.errors }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.total_amount.label_tag }}
+                    {{ form.total_amount }}
+                    {{ form.total_amount.errors }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.memo.label_tag }}
+                    {{ form.memo }}
+                    {{ form.memo.errors }}
+                </div>
+            </div>
+        </div>
+
+        <!-- 商品明細 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">購入明細</h5>
+
+                {{ formset.management_form }}
+
+                {% for item_form in formset %}
+                    <div class="border rounded p-3 mb-3">
+                        <h6>明細 {{ forloop.counter }}</h6>
+
+                        {% for hidden in item_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        <div class="mb-2">
+                            {{ item_form.product_name.label_tag }}
+                            {{ item_form.product_name }}
+                            {{ item_form.product_name.errors }}
+                        </div>
+
+                        <div class="mb-2">
+                            {{ item_form.quantity.label_tag }}
+                            {{ item_form.quantity }}
+                            {{ item_form.quantity.errors }}
+                        </div>
+
+                        <div class="mb-2">
+                            {{ item_form.unit_price.label_tag }}
+                            {{ item_form.unit_price }}
+                            {{ item_form.unit_price.errors }}
+                        </div>
+
+                        {% if item_form.DELETE %}
+                            <div class="form-check">
+                                {{ item_form.DELETE }}
+                                <label class="form-check-label">
+                                    削除
+                                </label>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'analytics:dashboard' %}"
+               class="btn btn-outline-secondary">
+                キャンセル
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                レシートを登録
+            </button>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

@@ -113,6 +113,12 @@ curl -L https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.mi
   -o backend/static/vendor/bootstrap/bootstrap.bundle.min.js
 
 ```
+HTMXをダウンロード
+```
+curl -L https://unpkg.com/htmx.org@2.0.8/dist/htmx.min.js \
+  -o backend/static/vendor/htmx/htmx.min.js
+```
+
 ### 8. Nginxで静的ファイルを配信する設定
 ```
 docker compose exec app python manage.py collectstatic --noinput
@@ -129,6 +135,7 @@ docker compose exec app python manage.py findstatic vendor/bootstrap/bootstrap.m
 ```
 docker compose exec app python -m compileall 対象のパス
 docker compose exec app python manage.py check
+docker compose exec app python manage.py shell
 ```
 
 #### 10. その他(変更の反映)

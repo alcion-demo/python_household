@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}レシート一覧 | 家計簿アプリ{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/receipts/receipt_list.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-3" style="max-width: 1100px;">
+
+    <!-- ヘッダー -->
+    <div class="mb-4">
+        <h2 class="fw-bold">レシート一覧</h2>
+        <p class="text-secondary mb-2">
+            {{ purchase_date|date:"Y-m-d" }} の買い物記録
+        </p>
+
+        <a href="{% url 'analytics:dashboard' %}"
+           class="btn btn-outline-secondary btn-sm">
+            ← ダッシュボードに戻る
+        </a>
+    </div>
+
+    <!-- カテゴリ別登録ボタン -->
+    <section class="mb-4">
+        <div class="d-flex flex-wrap gap-2">
+
+            {% for value, label in categories %}
+                <a href="{% url 'receipts:create' %}?date={{ purchase_date|date:'Y-m-d' }}&category={{ value }}"
+                   class="btn btn-outline-primary">
+                    ＋ {{ label }}を登録
+                </a>
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <hr>
+
+    <!-- レシート絞り込み -->
+    <section class="mb-4">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+
+            <label for="category-filter" class="fw-bold">
+                表示するレシート
+            </label>
+
+            <select id="category-filter"
+                    class="form-select"
+                    style="max-width: 220px;"
+                    onchange="location.href=this.value">
+
+                <option value="{% url 'receipts:list' purchase_date|date:'Y-m-d' %}"
+                    {% if not selected_category %}selected{% endif %}>
+                    すべて
+                </option>
+
+                {% for value, label in categories %}
+                    <option
+                        value="{% url 'receipts:list' purchase_date|date:'Y-m-d' %}?category={{ value }}"
+                        {% if selected_category == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <span class="text-secondary small">
+                {{ receipts|length }} 件
+            </span>
+
+        </div>
+    </section>
+
+    <!-- レシート一覧 -->
+    <section>
+
+        <div class="receipt-list">
+
+            {% for receipt in receipts %}
+
+            <!-- 1件ごとの外枠：カードとゴミ箱を横並び -->
+            <div class="receipt-wrapper">
+
+                <!-- レシートカード -->
+                <div class="receipt-row">
+
+                    <div class="receipt-icon {{ receipt.category }}">
+                        {% if receipt.category == "food" %}
+                            <iconify-icon icon="lucide-extended:sandwich-duotone"
+                                        width="28" height="28"></iconify-icon>
+
+                        {% elif receipt.category == "daily_goods" %}
+                            <iconify-icon icon="lucide-lab:bottle-spray"
+                                        width="28" height="28"></iconify-icon>
+
+                        {% elif receipt.category == "transportation" %}
+                            <iconify-icon icon="lucide:train"
+                                        width="28" height="28"></iconify-icon>
+
+                        {% elif receipt.category == "utilities" %}
+                            <iconify-icon icon="lucide:flame"
+                                        width="28" height="28"></iconify-icon>
+
+                        {% elif receipt.category == "communication" %}
+                            <iconify-icon icon="lucide:wifi"
+                                        width="28" height="28"></iconify-icon>
+                        {% endif %}
+                    </div>
+
+                    <div class="receipt-info">
+                        <div class="receipt-heading">
+                            <strong>レシート{{ forloop.counter }}</strong>
+                            <span class="receipt-category">
+                                {{ receipt.get_category_display }}
+                            </span>
+                        </div>
+
+                        <div class="receipt-store">
+                            {{ receipt.store_name|default:"店舗名未入力" }}
+                        </div>
+
+                        <div class="receipt-products">
+                            {% for item in receipt.items.all %}
+                                {{ item.product_name }}{% if not forloop.last %}、{% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <strong class="receipt-amount">
+                        {{ receipt.total_amount|floatformat:0 }}円
+                    </strong>
+
+                    <a href="{% url 'receipts:edit' receipt.id %}"
+                    class="receipt-edit-link">››</a>
+
+                </div>
+
+                <!-- カードの外側に削除ボタン -->
+                <form method="POST"
+                    action="{% url 'receipts:delete' receipt.id %}"
+                    onsubmit="return confirm('このレシートを削除しますか？');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="receipt-delete-button">
+                        <iconify-icon icon="lucide:trash-2"
+                                    width="22" height="22"></iconify-icon>
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% empty %}
+
+            <div class="alert alert-secondary text-center py-4">
+                この日のレシートはまだ登録されていません。
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock content %}
