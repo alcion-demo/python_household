@@ -11,7 +11,11 @@ from apps.receipts.models import Receipt
 @transaction.atomic
 def receipt_edit(request, receipt_id):
 
-    receipt = get_object_or_404(Receipt, pk=receipt_id)
+    receipt = get_object_or_404(
+        Receipt,
+        pk=receipt_id,
+        user=request.user,
+    )
 
     if request.method == "POST":
         form = ReceiptForm(request.POST, instance=receipt)

@@ -4,8 +4,8 @@
     gap: 14px;
     padding: 14px 16px;
     margin-bottom: 10px;
-    background: #202b3b;
-    border: 1px solid #394456;
+    background: #171e29;
+    border: 1px solid #252e3c;
     border-radius: 10px;
 }
 
@@ -18,11 +18,6 @@
     justify-content: center;
     border-radius: 9px;
     font-size: 25px;
-}
-
-.receipt-icon.food {
-    color: #ffb45c;
-    background: #493722;
 }
 
 .receipt-info {
@@ -62,23 +57,24 @@
 
 /* カテゴリアイコン */
 .receipt-icon.food {
-    color: #ffb45c;
-    background: #493722;
+    color: #ffaa4c;
+    background: #3d2c1c;
 }
 
 .receipt-icon.daily_goods {
-    color: #63d6bd;
-    background: #24443e;
-}
-
-.receipt-icon.transportation {
     color: #70b8ff;
     background: #263d59;
 }
 
+.receipt-icon.transportation {
+
+    color: #63d6bd;
+    background: #24443e;
+}
+
 .receipt-icon.utilities {
-    color: #ffbd65;
-    background: #493b27;
+    color: #ffe066;
+    background: #3f381d;
 }
 
 .receipt-icon.communication {

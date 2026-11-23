@@ -10,7 +10,11 @@ from apps.receipts.models import Receipt
 @require_POST
 def receipt_delete(request, receipt_id):
 
-    receipt = get_object_or_404(Receipt, pk=receipt_id)
+    receipt = get_object_or_404(
+        Receipt,
+        pk=receipt_id,
+        user=request.user,
+    )
 
     purchase_date = receipt.purchase_date.strftime("%Y-%m-%d")
 
