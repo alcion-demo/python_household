@@ -5,8 +5,10 @@ from django.views.decorators.http import require_http_methods
 
 from apps.receipts.forms import ReceiptForm, ReceiptItemFormSet
 from apps.receipts.models import Receipt
+from django.contrib.auth.decorators import login_required
 
 
+@login_required
 @require_http_methods(["GET", "POST"])
 def receipt_create(request):
 
@@ -31,6 +33,7 @@ def receipt_create(request):
             # レシート本体を保存
             # フォームの入力内容からReceiptオブジェクトを作るけれど、まだDBには保存しない
             receipt = form.save(commit=False)
+            receipt.user = request.user
             receipt.purchase_date = purchase_date
             receipt.category = category
             receipt.save()

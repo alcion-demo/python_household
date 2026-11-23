@@ -32,9 +32,10 @@ def receipt_list(request, purchase_date):
         category = ""
 
     # 指定日のレシートを取得
-    receipts = Receipt.objects.filter(purchase_date=purchase_date).prefetch_related(
-        "items"
-    )
+    receipts = Receipt.objects.filter(
+        user=request.user,
+        purchase_date=purchase_date,
+    ).prefetch_related("items")
 
     # カテゴリ絞り込み
     if category:

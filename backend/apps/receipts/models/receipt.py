@@ -1,7 +1,14 @@
+from django.conf import settings
 from django.db import models
 
 
 class Receipt(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="receipts",
+        verbose_name="所有者",
+    )
 
     class Category(models.TextChoices):
         FOOD = "food", "食費"
