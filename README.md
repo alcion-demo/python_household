@@ -16,31 +16,48 @@
 
 ## プロジェクト概要
 
-- Django標準認証を使用した認証基盤
-- Djangoアプリケーション
-- Docker Compose による開発環境の定義
+DjangoとPostgreSQLを使用した、ログインユーザーごとの家計簿Webアプリケーションです。
+
+- カレンダー上で購入日を選択し、レシートと商品明細を登録・編集・削除できます。
+- 指定月のカテゴリ別支出、日別支出、過去6か月の支出推移をダッシュボードで確認できます。
+- 指定月の支出明細をExcelファイルとして出力できます。
+- レシートデータはログインユーザーごとに分離されます。
 - 以前実装したLaravel+React版家計簿をDjangoへ移植。
 
 ## 学習・検証目的
 
-- CRUD の理解
-- 以前実装したLaravel+React版
-- バックエンドを中心とした開発において、フロントエンドとの連携に必要な知識・実装の理解
-- 一連の流れの検証
-- 他フレームワークとの構成の差分検証
+- CRUDの基本的な設計・実装の理解
+- DjangoにおけるMTVアーキテクチャの理解
+- Django TemplatesとJavaScript・HTMXの連携
+- 以前実装したLaravel+React版との構成・実装方法の比較検証
+- 認証・認可とユーザー単位のデータ分離
+- データベースとの連携および集計処理
+- フレームワークごとの開発体験や設計思想の違いの確認
 
 ## 主な機能
 
 - 認証フロー
-  - ユーザー認証（Django標準認証）
-- フロントエンド骨格（Django Templates）
+  - ユーザー登録（Django標準の`UserCreationForm`）
+  - ログイン・ログアウト
+  - 登録後の自動ログイン
+  - 認証が必要な画面へのアクセス制限
 - dashboard
   - 指定月の食費＋日用品の月次集計・月内の日別推移をグラフ出力
   - 上記内容のExcel 出力
+- 月間カレンダー表示
+  - 日曜始まり・月曜始まりの切り替え
+  - 前月・次月・今月表示
+  - 日本の祝日名表示
+  - 当該ユーザーのレシート登録日の表示
 - レシート管理
-  - カレンダー描画、日付を選択し、レシートを登録
-  - レシート・商品明細の一覧表示、登録、編集、削除 (CRUD)を実装
-  - 購入日、店舗名、カテゴリ、商品名、数量、単価、合計金額の管理
+  - 購入日とカテゴリを指定したレシート登録
+  - 店舗名、レシート合計、メモの登録
+  - 商品名、数量、単価、明細小計の登録
+  - レシートと商品明細の編集・削除
+  - 商品明細の追加
+  - 日付別・カテゴリ別のレシート一覧
+  - 明細が1件以上あることのフォーム検証
+  - 他ユーザーのレシートを一覧・編集・削除できないユーザー分離
 
 ## 使用技術
 
@@ -48,7 +65,7 @@
 | :--------------------------------- | :---------------------------------------- |
 | **Backend**                        | Python 3.13, Django 5.2                   |
 | **Frontend**                       | Django Templates, HTML, CSS, JavaScript   |
-| **AI**                             | Laravel AI / Gemini（AI SDK）             |
+| **Web Server**                     | Nginx / Gunicorn                          |
 | **Authentication / Authorization** | Django標準認証（django.contrib.auth）     |
 | **Infrastructure**                 | Docker Compose (App / PostgreSQL / Nginx) |
 | **OS Environment**                 | WSL2 (Ubuntu / Alpine Linux)              |
@@ -56,6 +73,21 @@
 | **Data Processing**                | pandas                                    |
 | **Visualization**                  | Plotly                                    |
 | **Excel Export**                   | openpyxl                                  |
+
+## Laravel＋React版との比較
+
+| 比較項目                           | Laravel＋React版              | Django版                                 |
+| :--------------------------------- | :---------------------------- | :--------------------------------------- |
+| **Backend**                        | Laravel                       | Django                                   |
+| **Frontend**                       | React                         | Django Templates                         |
+| **画面描画**                       | Reactによるコンポーネント描画 | Django Templatesによるサーバーサイド描画 |
+| **画面の動的処理**                 | React Hooks                   | JavaScript / HTMX                        |
+| **Authentication / Authorization** | Laravel fot                   | Django標準認証                           |
+| **ORM **                           | Eloquent ORM                  | Django ORM                               |
+| **Database**                       | MySQL                         | PostgreSQL                               |
+| **Data Processing**                | Laravel側の実装               | pandas                                   |
+| **Visualization**                  | Chart.js                      | Plotly                                   |
+| **Excel Export**                   | PhpSpreadsheet(PhpOffice)     | openpyxl                                 |
 
 ## セットアップ手順
 
@@ -93,6 +125,7 @@ pandas
 plotly
 python-dotenv
 jpholiday
+openpyxl
 ```
 
 パッケージインストールのためビルド
@@ -116,7 +149,6 @@ curl -L https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css 
   -o backend/static/vendor/bootstrap/bootstrap.min.css
 curl -L https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js \
   -o backend/static/vendor/bootstrap/bootstrap.bundle.min.js
-
 ```
 
 HTMXをダウンロード
@@ -159,274 +191,218 @@ docker compose exec app python manage.py shell
 | **requirements.txt**       | docker compose up -d --build app                                 |
 | **Djangoの静的ファイル**   | docker compose exec app python manage.py collectstatic --noinput |
 
-## ディレクトリ構成（主要部分）後で書き直す
+## ディレクトリ構成（主要部分）
 
 - compose.yaml
-- php
-  - `Dockerfile`
-- nginx
-  - `default.conf`
-- backend
-  - `artisan`
-  - composer.json
-  - package.json
-  - .env.example
-  - `routes/`
-    - web.php
-    - api.php
-  - `app/`
-    - `Http/`
-      - `Controllers/`
-        - Controller.php
-        - `Shopping/`
-          - ShoppingController.php
-          - RecipeController.php
-        - `User/`
-          - UserController.php
-        - `Admin/`
-          - AdminUserController.php
-      - `Middleware/`
-        - Admin.php
-      - `Requests/`
-        - StoreShoppingRequest.php
-        - UpdateShoppingRequest.php
-        - SuggestionRequest.php
-        - UpdateProfileRequest.php
-        - UpdatePasswordRequest.php
-    - `Models/`
-      - User.php
-      - ShoppingItem.php
-      - CurrentCart.php
-      - PurchaseLog.php
-    - `Services/`
-      - ShoppingService.php
-      - RecipeGenerator.php
-      - RecipeShareService.php
-      - UserService.php
-    - `Jobs/`
-      - GenerateRecipeJob.php
-    - `Ai/`
-      - `Agents/`
-        - NoblemanAgent.php
-    - `Providers/`
-      - AppServiceProvider.php
-      - FortifyServiceProvider.php
-    - `Actions/`
-      - `Fortify/`
-        - CreateNewUser.php
-        - UpdateUserPassword.php
-        - ResetUserPassword.php
-        - UpdateUserProfileInformation.php
-        - PasswordValidationRules.php
-    - `Enums/`
-      - ShopType.php
-  - `resources/`
-    - `views/`
-      - welcome.blade.php
-  - `database/`
-    - `migrations/`
-- frontend
-  - package.json
-  - README.md
-  - `src/`
-    - `components/`
-      - `Layout/`
-        - AppLayout.tsx
-      - `Header.tsx`
-      - `BottomNav.tsx`
-      - `ApplicationLogo.tsx`
-    - `pages/`
-      - `shopping/`
-        - ShoppingPage.tsx
-        - ListSection.tsx
-        - EditForm.tsx
-        - HistorySection.tsx
-        - `recipe/`
-          - RecipeSection.tsx
-          - RecipeCard.tsx
-          - RecipeSharePage.tsx
-      - `Admin/`
-        - `User/`
-          - UserForm.tsx
-          - UserItem.tsx
-          - UserEditForm.tsx
-        - AdminUserPage.tsx
-      - `Settings/`
-        - SettingsPage.tsx
-    - `utils/`
-      - axios.ts
-    - App.tsx
-    - `main.tsx`
-    - `login.tsx`
-    - `Register.tsx`
-  - `public/`
+- .env.example
+- README.md
+- G_README.md
+- nginx/
+  - default.conf
+- pgadmin/
+  - servers.json
+  - pgpass
+- data/
+  - postgres/
+- docker/
+  - python/
+    - Dockerfile
+- backend/
+  - manage.py
+  - requirements.txt
+  - db.sqlite3
+  - config/
+    - settings.py
+    - urls.py
+    - asgi.py
+    - wsgi.py
+  - templates/
+    - base.html
+  - static/
+    - css/
+      - analytics/
+      - calendar_app/
+      - receipts/
+    - js/
+      - analytics/
+    - vendor/
+      - bootstrap/
+      - htmx/
+  - staticfiles/
+    - admin/
+    - css/
+    - js/
+    - vendor/
+  - apps/
+    - accounts/
+      - models.py
+      - forms.py
+      - urls.py
+      - views/
+        - login.py
+        - signup.py
+      - templates/
+        - accounts/
+    - analytics/
+      - models.py
+      - urls.py
+      - views/
+        - dashboard.py
+        - excel_export.py
+      - services/
+        - dashboard_service.py
+        - excel_export_service.py
+      - templates/
+        - analytics/
+      - tests/
+        - test_excel_export_service.py
+        - test_excel_export_view.py
+    - calendar_app/
+      - models.py
+      - urls.py
+      - views/
+        - calendar.py
+      - services/
+        - calendar_builder.py
+      - templates/
+        - calendar_app/
+      - tests/
+        - test_calendar_builder.py
+    - receipts/
+      - urls.py
+      - forms/
+        - receipt.py
+      - models/
+        - receipt.py
+        - receipt_item.py
+      - views/
+        - create.py
+        - add_item.py
+        - list.py
+        - edit.py
+        - delete.py
+        - empty_item.py
+      - templates/
+        - receipts/
+      - tests/
+        - test_delete.py
+        - test_user_isolation.py
+      - migrations/
 
-## 設計・実装の特徴設計・実装の特徴　後で書き直す
+## 設計・実装の特徴設計・実装の特徴
 
-- バックエンドはサービス層とモデル層に分離
-  - ShoppingService
-  - UserService
-  - RecipeGenerator
-  - RecipeShareService
-- モデルでスコープとキャストを定義
-- AI 献立生成はジョブ化
-- フロントエンドは状態管理を React の useState / useEffect で実施
+- バックエンドはDjangoの`apps`ディレクトリ配下に機能別モジュールを分割
+- `accounts`はDjango標準認証を使用
+- グラフ表示はテンプレートからダッシュボード用のJavaScriptを読み込み、JSON形式の集計データをPlotlyへ渡している
 - フロントエンドは React Hooks でシンプルに API 連携し、CRUD 操作を実装
+- Excel生成は`openpyxl`の`Workbook`で生成
+- HTMXを明細行の動的追加に使用
+- テストはDjango TestCaseでユーザー分離、削除、Excel出力などを確認
 
 ---
 
-## 処理の流れ　後で書き直す
+## 処理の流れ
 
 ```mermaid
 graph TD
-    A[React Frontend] -->|ログイン/登録/API呼び出し| B[Axios]
-    B --> C[Laravel API Routes]
-    C --> D[ShoppingController]
-    C --> E[AdminUserController]
-    C --> F[UserController]
-    C --> G[RecipeController]
+    U[ブラウザ] --> R[URLルーティング]
+    R --> A[accounts 認証ビュー]
+    R --> C[calendar_app カレンダービュー]
+    R --> V[receipts レシートビュー]
+    R --> D[analytics ダッシュボードビュー]
 
-    D --> H[ShoppingService]
-    H --> I[CurrentCart]
-    H --> J[PurchaseLog]
-    H --> K[ShoppingItem]
+    C --> CB[build_month_calendar]
+    C --> RM[(Receipt 検索)]
 
-    E --> L[UserService]
-    L --> M[User]
+    V --> RF[ReceiptForm]
+    V --> IF[ReceiptItem inline formset]
+    RF --> RV[Receipt 保存]
+    IF --> IV[ReceiptItem 保存]
+    RV --> DB[(PostgreSQL)]
+    IV --> DB
 
-    G --> N[GenerateRecipeJob]
-    N --> O[RecipeGenerator]
-    O --> P[NoblemanAgent]
-    P --> Q[AI Provider]
-    N --> R[Cache]
+    D --> DS[dashboard_service]
+    DS --> DB
+    DS --> P[カテゴリ・日別・月別集計]
+    P --> T[Dashboard HTML]
+    P --> PL[Plotly グラフ]
 
-    C --> S[Fortify + Sanctum]
-    S --> T[User Auth]
+    D --> E[export_excel]
+    E --> ES[generate_expense_excel]
+    ES --> DB
+    ES --> X[openpyxl Workbook]
+    X --> O[.xlsx レスポンス]
 
-    I --> U[(MySQL / SQLite depending on env)]
-    J --> U
-    M --> U
+    A --> AU[Django 認証]
+    AU --> DB
 ```
 
-## クラス構成図　後で書き直す
+## クラス構成図
 
 ```mermaid
 classDiagram
-    class User {
-        +id
-        +name
-        +email
-        +password
-        +is_admin
-        +casts()
+    class Receipt {
+        +int id
+        +User user
+        +string store_name
+        +date purchase_date
+        +string category
+        +int total_amount
+        +string memo
+        +datetime created_at
+        +datetime updated_at
+        +__str__()
     }
 
-    class ShoppingItem {
-        +id
-        +user_id
-        +name
-        +is_active
-        +recentPurchaseLogs()
-        +scopeActive()
-        +scopeForUser()
+    class ReceiptItem {
+        +int id
+        +Receipt receipt
+        +string product_name
+        +int quantity
+        +int unit_price
+        +subtotal property
+        +__str__()
     }
 
-    class CurrentCart {
-        +id
-        +shopping_item_id
-        +price
-        +quantity
-        +shop_type
-        +item()
-        +scopeForUser()
+    class ReceiptForm {
+        +ModelForm
+        +store_name
+        +total_amount
+        +memo
     }
 
-    class PurchaseLog {
-        +id
-        +shopping_item_id
-        +price
-        +quantity
-        +shop_type
-        +purchased_at
-        +item()
-        +scopeForUser()
-        +getPurchasedDateStringAttribute()
-        +getFrequentItems()
-        +getRecentPurchaseIn3Days()
+    class ReceiptItemFormSet {
+        +inlineformset_factory
+        +Receipt
+        +ReceiptItem
+        +clean()
     }
 
-    class ShoppingController {
-        +index()
-        +store()
-        +update()
-        +destroy()
-        +purchase()
+    class DashboardService {
+        +get_dashboard_data(user, selected_month)
     }
 
-    class AdminUserController {
-        +index()
-        +store()
-        +update()
-        +destroy()
+    class ExcelExportService {
+        +generate_expense_excel(user, selected_month)
     }
 
-    class UserController {
-        +update()
-        +destroy()
-        +updatePassword()
+    class CalendarBuilder {
+        +build_month_calendar(year, month, first_weekday)
     }
 
-    class RecipeController {
-        +store()
-        +show()
-        +shared()
+    class CustomLoginView {
+        +LoginView
     }
 
-    class ShoppingService {
-        +savePurchase()
-        +recordPurchase()
-        +deleteCart()
-        +isInvalid()
-        +getRecentPurchasedAt()
-        +updateCart()
-    }
-
-    class UserService {
-        +createUser()
-        +userList()
-    }
-
-    class RecipeGenerator {
-        +generate()
-    }
-
-    class NoblemanAgent {
-        +instructions()
-        +messages()
-        +tools()
-        +schema()
-    }
-
-    class GenerateRecipeJob {
-        +handle()
-    }
-
-    class RecipeShareService {
-        +encode()
-        +decode()
-    }
-
-    User --> ShoppingItem
-    ShoppingItem --> CurrentCart
-    ShoppingItem --> PurchaseLog
-    ShoppingController --> ShoppingService
-    AdminUserController --> UserService
-    RecipeController --> ShoppingService
-    RecipeController --> RecipeShareService
-    GenerateRecipeJob --> RecipeGenerator
-    RecipeGenerator --> NoblemanAgent
+    Receipt "1" *-- "many" ReceiptItem : items
+    ReceiptForm ..> Receipt : 編集対象
+    ReceiptItemFormSet ..> ReceiptItem : 登録・編集
+    DashboardService ..> Receipt : 集計
+    ExcelExportService ..> Receipt : 出力
+    ExcelExportService ..> ReceiptItem : 明細出力
+    CalendarBuilder ..> Receipt : 登録日の確認
 ```
 
-## 今後の改善予定　後で書き直す
+## 今後の改善予定
 
-- キュー処理の改善検討
+- 他フレームワークへの移植検討
