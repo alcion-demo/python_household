@@ -207,3 +207,44 @@
     background-color: #374961 !important;
     color: #ffffff !important;
 }
+
+.calendar-day {
+    padding: 0 !important;
+    cursor: pointer;
+}
+
+/* 日付セル全体をクリック可能にする */
+.calendar-table .calendar-day {
+    padding: 0 !important;
+    cursor: pointer;
+}
+
+.calendar-table .calendar-day-link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 110px;
+    padding: 10px;
+    color: inherit;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.calendar-table .calendar-day-link:hover {
+    background-color: rgba(13, 110, 253, 0.2);
+    color: inherit;
+}
+
+.calendar-table .calendar-day-link:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+/* 日本の祝日 */
+.calendar-holiday {
+    color: #ff6b6b;
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-top: 4px;
+}

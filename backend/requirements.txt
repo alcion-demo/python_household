@@ -4,3 +4,4 @@ psycopg[binary]
 pandas
 plotly
 python-dotenv
+jpholiday

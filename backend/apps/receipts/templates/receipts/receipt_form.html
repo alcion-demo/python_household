@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}レシート登録 | 家計簿アプリ{% endblock %}
+{% block title %}
+    {% if is_edit %}レシート編集{% else %}レシート登録{% endif %}
+    | 家計簿アプリ
+{% endblock %}
 
 {% block content %}
 <div class="container py-3" style="max-width: 1100px;">
@@ -26,6 +29,14 @@
                 入力内容にエラーがあります。各項目を確認してください。
             </div>
         {% endif %}
+
+        <input type="hidden"
+            name="purchase_date"
+            value="{{ purchase_date|date:'Y-m-d' }}">
+
+        <input type="hidden"
+            name="category"
+            value="{{ category }}">
 
         <!-- 購入日 -->
         <section class="mb-4">

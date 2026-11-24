@@ -19,9 +19,10 @@
             {{ purchase_date|date:"Y-m-d" }} の買い物記録
         </p>
 
-        <a href="{% url 'analytics:dashboard' %}"
-           class="btn btn-outline-secondary btn-sm">
-            ← ダッシュボードに戻る
+        <a href="{% url 'calendar_app:calendar' %}?month={{ purchase_date|date:'Y-m' }}"
+        class="btn btn-outline-secondary btn-sm">
+            <iconify-icon icon="mdi:calendar-month-outline"></iconify-icon>
+            カレンダーに戻る
         </a>
     </div>
 
@@ -31,7 +32,7 @@
 
             {% for value, label in categories %}
                 <a href="{% url 'receipts:create' %}?date={{ purchase_date|date:'Y-m-d' }}&category={{ value }}"
-                   class="btn btn-outline-primary">
+                class="btn btn-outline-primary">
                     ＋ {{ label }}を登録
                 </a>
             {% endfor %}
