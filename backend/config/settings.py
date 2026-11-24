@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.accounts.apps.AccountsConfig",
     "apps.analytics.apps.AnalyticsConfig",
     "apps.receipts.apps.ReceiptsConfig",
+    "apps.calendar_app.apps.CalendarAppConfig",
 ]
 
 MIDDLEWARE = [

@@ -29,4 +29,5 @@ urlpatterns = [
     ),
     path("dashboard/", include("apps.analytics.urls")),
     path("receipts/", include("apps.receipts.urls")),
+    path("calendar/", include("apps.calendar_app.urls")),
 ]
