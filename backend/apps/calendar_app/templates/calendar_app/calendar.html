@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/calendar_app/calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📅 カレンダー</h2>
+
+        <a href="{% url 'analytics:dashboard' %}"
+           class="btn btn-outline-secondary">
+            ダッシュボードへ戻る
+        </a>
+    </div>
+
+    <div class="card calendar-card">
+
+        <div class="card-header calendar-card-header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <a class="btn btn-outline-light"
+                   href="?month={{ previous_month|date:'Y-m' }}&start={{ first_weekday }}">
+                    ← 前月
+                </a>
+
+                <h4 class="mb-0">
+                    {{ selected_month|date:"Y年n月" }}
+                </h4>
+
+                <a class="btn btn-outline-light"
+                   href="?month={{ next_month|date:'Y-m' }}&start={{ first_weekday }}">
+                    次月 →
+                </a>
+
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-end gap-2 mb-3">
+
+                <a href="?month={{ selected_month|date:'Y-m' }}&start=sunday"
+                class="btn btn-sm {% if first_weekday == 6 %}weekday-active{% else %}weekday-inactive{% endif %}">
+                    日曜始まり
+                </a>
+
+                <a href="?month={{ selected_month|date:'Y-m' }}&start=monday"
+                class="btn btn-sm {% if first_weekday == 0 %}weekday-active{% else %}weekday-inactive{% endif %}">
+                    月曜始まり
+                </a>
+
+            </div>
+
+            <div class="table-responsive">
+                <table class="table calendar-table align-middle">
+
+                    <thead>
+                        <tr>
+                            {% if first_weekday == '6' %}
+                                <th class="text-danger">日</th>
+                                <th>月</th>
+                                <th>火</th>
+                                <th>水</th>
+                                <th>木</th>
+                                <th>金</th>
+                                <th class="text-info">土</th>
+                            {% else %}
+                                <th>月</th>
+                                <th>火</th>
+                                <th>水</th>
+                                <th>木</th>
+                                <th>金</th>
+                                <th class="text-info">土</th>
+                                <th class="text-danger">日</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for week in weeks %}
+                        <tr>
+                            {% for day in week %}
+                                <td class="calendar-day
+                                    {% if not day.is_current_month %}calendar-day-other-month{% endif %}
+                                    {% if day.is_today %}calendar-day-today{% endif %}
+                                    {% if day.date.weekday == 6 %}calendar-sunday{% elif day.date.weekday == 5 %}calendar-saturday{% endif %}">
+
+                                    <div class="calendar-date">
+                                        {{ day.day }}
+                                    </div>
+
+                                    {% if day.is_today %}
+                                        <div class="calendar-today-label">今日</div>
+                                    {% endif %}
+
+                                    {% if day.has_receipts %}
+                                        <div class="calendar-receipt">
+                                            <a href="{% url 'receipts:list' day.date|date:'Y-m-d' %}"
+                                            class="calendar-receipt-sticker">
+                                                購入履歴あり
+                                            </a>
+                                        </div>
+                                    {% endif %}
+
+                                </td>
+
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

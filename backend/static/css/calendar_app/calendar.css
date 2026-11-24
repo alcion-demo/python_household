@@ -1,0 +1,209 @@
+/* ==========================
+   カレンダー全体
+========================== */
+
+.calendar-card {
+    background: #202b3b;
+    border: 1px solid #374457;
+    border-radius: 18px;
+    overflow: hidden;
+    color: #e8edf5;
+}
+
+.calendar-card-header {
+    background: #202b3b;
+    border-bottom: 1px solid #374457;
+    padding: 18px 22px;
+}
+
+/* ==========================
+   カレンダーテーブル
+========================== */
+
+.calendar-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate !important;
+    border-spacing: 6px;
+    margin-bottom: 0;
+    color: #e8edf5;
+}
+
+.calendar-table th {
+    background: transparent !important;
+    border: none !important;
+    text-align: center;
+    padding: 8px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #aebdd0;
+}
+
+.calendar-table th.text-danger {
+    color: #ff727d !important;
+}
+
+.calendar-table th.text-info {
+    color: #60a5fa !important;
+}
+
+/* ==========================
+   日付セル
+========================== */
+
+.calendar-table td.calendar-day {
+    height: 100px;
+    min-width: 90px;
+    vertical-align: top;
+    text-align: left;
+
+    padding: 13px 10px;
+    background: #202b3b !important;
+
+    border: 1px solid #374457 !important;
+    border-radius: 12px;
+
+    transition: background-color 0.2s;
+}
+
+.calendar-day:hover {
+    background: #29384c !important;
+}
+
+.calendar-date {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e8edf5;
+}
+
+/* 前月・翌月の日付 */
+
+.calendar-day-other-month {
+    background: #182231 !important;
+}
+
+.calendar-day-other-month .calendar-date {
+    color: #718096;
+}
+
+/* 今日 */
+
+.calendar-table td.calendar-day-today {
+    background: #754111 !important;
+    border-color: #754111 !important;
+}
+
+.calendar-day-today .calendar-date {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 25px;
+    height: 25px;
+
+    border-radius: 50%;
+    background: #0d9488;
+    color: #ffffff;
+}
+
+/* ==========================
+   購入履歴の付箋
+========================== */
+
+.calendar-receipt {
+    margin-top: 12px;
+}
+
+.calendar-receipt-sticker {
+    display: block;
+    width: 100%;
+    padding: 4px 7px;
+
+    font-size: 10px;
+    font-weight: 500;
+
+    color: #c5ddff;
+    background: #172b63;
+
+    border: 1px solid #315ac5;
+    border-left: 4px solid #60a5fa;
+
+    border-radius: 4px;
+    text-decoration: none;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    transition: background-color 0.2s;
+}
+
+.calendar-receipt-sticker:hover {
+    color: #ffffff;
+    background: #29488e;
+}
+
+/* ==========================
+   レスポンシブ
+========================== */
+
+@media (max-width: 576px) {
+    .calendar-card-header {
+        padding: 14px;
+    }
+
+    .calendar-table {
+        border-spacing: 3px;
+    }
+
+    .calendar-table td.calendar-day {
+        height: 85px;
+        padding: 8px 5px;
+        min-width: 65px;
+    }
+
+    .calendar-date {
+        font-size: 12px;
+    }
+
+    .calendar-receipt-sticker {
+        font-size: 8px;
+        padding: 3px;
+    }
+}
+
+/* 日曜日の日付 */
+.calendar-day.calendar-sunday .calendar-date {
+    color: #ff727d;
+}
+
+/* 土曜日の日付 */
+.calendar-day.calendar-saturday .calendar-date {
+    color: #60a5fa;
+}
+
+/* 今日の数字は曜日色より今日のデザインを優先 */
+.calendar-day-today .calendar-date {
+    color: #ffffff;
+}
+
+/* 曜日切り替えボタン */
+
+.weekday-active {
+    background-color: #5286bd !important;
+    border: 1px solid #5286bd !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: 0 0 0 2px rgba(82, 134, 189, 0.2);
+}
+
+.weekday-inactive {
+    background-color: #293548 !important;
+    border: 1px solid #46566c !important;
+    color: #b8c5d6 !important;
+}
+
+.weekday-inactive:hover {
+    background-color: #374961 !important;
+    color: #ffffff !important;
+}

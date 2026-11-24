@@ -48,3 +48,5 @@ htmlcov/
 *~
 
 backup_before_user_migration.sql
+
+.git_backup/
