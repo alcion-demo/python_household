@@ -1,63 +1,91 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="ja" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>{% block title %}家計簿アプリ{% endblock %}</title>
 
-    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet"
+          href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+
     {% block extra_css %}{% endblock %}
-    <!-- Iconify -->
+
     <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
 </head>
+
 <body class="min-vh-100">
 
 <header class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary">
     <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="{% url 'analytics:dashboard' %}">
+
+        <a class="navbar-brand fw-bold"
+           href="{% url 'analytics:dashboard' %}">
             家計簿アプリ
         </a>
 
-        <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="ナビゲーション切り替え">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <nav class="collapse navbar-collapse" id="mainNavbar">
+
             <ul class="navbar-nav me-auto">
+
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'analytics:dashboard' %}">
+                    <a class="nav-link"
+                       href="{% url 'analytics:dashboard' %}">
+                        <iconify-icon icon="mdi:view-dashboard-outline"></iconify-icon>
                         ダッシュボード
                     </a>
                 </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="{% url 'calendar_app:calendar' %}">
+                        <iconify-icon icon="mdi:calendar-month-outline"></iconify-icon>
+                        カレンダー
+                    </a>
+                </li>
+
             </ul>
 
             <div class="d-flex align-items-center gap-3">
+
                 <span class="navbar-text">
                     {{ request.user.username }}
                 </span>
 
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-outline-light btn-sm">
+
+                    <button type="submit"
+                            class="btn btn-outline-light btn-sm">
                         ログアウト
                     </button>
                 </form>
+
             </div>
+
         </nav>
     </div>
 </header>
 
 <main class="container-fluid py-4">
 
-    <!-- Djangoメッセージ表示 -->
     {% if messages %}
         <div class="container mb-3">
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
                      role="alert">
+
                     {{ message }}
 
                     <button type="button"
@@ -65,6 +93,7 @@
                             data-bs-dismiss="alert"
                             aria-label="閉じる">
                     </button>
+
                 </div>
             {% endfor %}
         </div>
@@ -75,8 +104,6 @@
 </main>
 
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
-
-<!-- HTMX -->
 <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
 
 {% block extra_js %}{% endblock %}

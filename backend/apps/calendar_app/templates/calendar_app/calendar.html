@@ -9,11 +9,12 @@
 <div class="container py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>📅 カレンダー</h2>
+        <h2>カレンダー</h2>
 
         <a href="{% url 'analytics:dashboard' %}"
-           class="btn btn-outline-secondary">
-            ダッシュボードへ戻る
+        class="btn btn-outline-secondary">
+            <iconify-icon icon="mdi:arrow-left"></iconify-icon>
+            ダッシュボードに戻る
         </a>
     </div>
 
@@ -60,7 +61,7 @@
 
                     <thead>
                         <tr>
-                            {% if first_weekday == '6' %}
+                            {% if first_weekday == 6 %}
                                 <th class="text-danger">日</th>
                                 <th>月</th>
                                 <th>火</th>
@@ -89,26 +90,35 @@
                                     {% if day.is_today %}calendar-day-today{% endif %}
                                     {% if day.date.weekday == 6 %}calendar-sunday{% elif day.date.weekday == 5 %}calendar-saturday{% endif %}">
 
-                                    <div class="calendar-date">
-                                        {{ day.day }}
-                                    </div>
+                                    <a href="{% url 'receipts:list' day.date|date:'Y-m-d' %}"
+                                    class="calendar-day-link">
 
-                                    {% if day.is_today %}
-                                        <div class="calendar-today-label">今日</div>
-                                    {% endif %}
-
-                                    {% if day.has_receipts %}
-                                        <div class="calendar-receipt">
-                                            <a href="{% url 'receipts:list' day.date|date:'Y-m-d' %}"
-                                            class="calendar-receipt-sticker">
-                                                購入履歴あり
-                                            </a>
+                                        <div class="calendar-date">
+                                            {{ day.day }}
                                         </div>
-                                    {% endif %}
+
+                                        {% if day.holiday_name %}
+                                            <div class="calendar-holiday">
+                                                {{ day.holiday_name }}
+                                            </div>
+                                        {% endif %}
+
+                                        {% if day.is_today %}
+                                            <div class="calendar-today-label">今日</div>
+                                        {% endif %}
+
+                                        {% if day.has_receipts %}
+                                            <div class="calendar-receipt">
+                                                <span class="calendar-receipt-sticker">
+                                                    購入履歴あり
+                                                </span>
+                                            </div>
+                                        {% endif %}
+
+                                    </a>
 
                                 </td>
 
-                            </td>
                             {% endfor %}
                         </tr>
                         {% endfor %}

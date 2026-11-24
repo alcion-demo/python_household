@@ -1,3 +1,4 @@
+import jpholiday
 from datetime import datetime, timedelta
 
 from django.contrib.auth.decorators import login_required
@@ -48,6 +49,11 @@ def calendar_view(request):
         selected_month.month,
         first_weekday=int(first_weekday),
     )
+
+    # 日本の祝日情報を各日に追加
+    for week in weeks:
+        for day in week:
+            day["holiday_name"] = jpholiday.is_holiday_name(day["date"])
 
     # 選択月のレシートがある日付を取得
     receipt_dates = set(
