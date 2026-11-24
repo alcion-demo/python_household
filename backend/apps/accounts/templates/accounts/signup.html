@@ -1,0 +1,101 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>新規登録 | 家計簿</title>
+
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+</head>
+<body class="bg-body-tertiary">
+
+    <main class="container min-vh-100 d-flex align-items-center justify-content-center">
+        <div class="card shadow border-0" style="width: 100%; max-width: 420px;">
+            <div class="card-body p-4">
+
+                <h1 class="h3 text-center mb-4">
+                    家計簿 新規登録
+                </h1>
+
+                <p class="text-body-secondary text-center mb-4">
+                    アカウント情報を入力してください。
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label">
+                            ユーザー名
+                        </label>
+                        <input
+                            type="text"
+                            name="username"
+                            id="{{ form.username.id_for_label }}"
+                            class="form-control"
+                            value="{{ form.username.value|default:'' }}"
+                            autocomplete="username"
+                            required
+                        >
+                        {% for error in form.username.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.password1.id_for_label }}" class="form-label">
+                            パスワード
+                        </label>
+                        <input
+                            type="password"
+                            name="password1"
+                            id="{{ form.password1.id_for_label }}"
+                            class="form-control"
+                            autocomplete="new-password"
+                            required
+                        >
+                        {% for error in form.password1.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label">
+                            パスワード（確認）
+                        </label>
+                        <input
+                            type="password"
+                            name="password2"
+                            id="{{ form.password2.id_for_label }}"
+                            class="form-control"
+                            autocomplete="new-password"
+                            required
+                        >
+                        {% for error in form.password2.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        アカウントを作成
+                    </button>
+                </form>
+
+                <p class="text-center mt-4 mb-0">
+                    すでにアカウントをお持ちですか？
+                    <a href="{% url 'login' %}">ログインはこちら</a>
+                </p>
+
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

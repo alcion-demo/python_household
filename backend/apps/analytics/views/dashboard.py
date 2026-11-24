@@ -4,6 +4,10 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.utils import timezone
 
+from apps.analytics.services.dashboard_service import (
+    get_dashboard_data,
+)
+
 
 @login_required
 def dashboard(request):
@@ -30,6 +34,12 @@ def dashboard(request):
 
     next_month = (selected_month.replace(day=28) + timedelta(days=4)).replace(day=1)
 
+    # 集計データ取得
+    dashboard_data = get_dashboard_data(
+        request.user,
+        selected_month,
+    )
+
     context = {
         "selected_month": selected_month,
         "previous_month": previous_month,
@@ -37,6 +47,7 @@ def dashboard(request):
         "is_current_month": (
             selected_month.year == today.year and selected_month.month == today.month
         ),
+        **dashboard_data,
     }
 
     return render(request, "analytics/dashboard.html", context)

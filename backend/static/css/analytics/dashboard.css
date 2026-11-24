@@ -88,14 +88,6 @@
     color: #e2e8f0;
 }
 
-.chart-placeholder {
-    min-height: 350px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #64748b;
-}
-
 /* 年月入力 */
 .month-input {
     width: 190px;
