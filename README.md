@@ -85,7 +85,7 @@ DjangoとPostgreSQLを使用した、ログインユーザーごとの家計簿W
 | **Authentication / Authorization** | Laravel fot                   | Django標準認証                           |
 | **ORM **                           | Eloquent ORM                  | Django ORM                               |
 | **Database**                       | MySQL                         | PostgreSQL                               |
-| **Data Processing**                | Laravel側の実装               | pandas                                   |
+| **Data Processing**                | Laravel側の実装               | 	Java（Stream API）                      |
 | **Visualization**                  | Chart.js                      | Plotly                                   |
 | **Excel Export**                   | PhpSpreadsheet(PhpOffice)     | openpyxl                                 |
 
