@@ -36,7 +36,7 @@ def get_dashboard_data(user, selected_month):
         for value, label in Receipt.Category.choices
     ]
 
-    monthly_total = sum(item["amount"] for item in categories)
+    monthly_total = monthly_receipts.aggregate(total=Sum("total_amount"))["total"] or 0
 
     # ② 日別・カテゴリ別集計
     daily_totals = (
@@ -75,7 +75,7 @@ def get_dashboard_data(user, selected_month):
 
         daily_data.append(row)
 
-    # ③ 過去6か月の月別集計
+    # ③ 過去6か月の月別・カテゴリ別集計
     six_months_ago = selected_month
 
     for _ in range(5):
@@ -87,25 +87,43 @@ def get_dashboard_data(user, selected_month):
         purchase_date__lt=next_month,
     )
 
-    monthly_totals = {
-        item["month"].strftime("%Y-%m"): item["total"]
-        for item in (
-            historical_receipts.annotate(month=TruncMonth("purchase_date"))
-            .values("month")
-            .annotate(total=Sum("total_amount"))
-        )
-    }
+    # 月別・カテゴリ別の支出を集計
+    monthly_category_data = (
+        historical_receipts.annotate(month=TruncMonth("purchase_date"))
+        .values("month", "category")
+        .annotate(total=Sum("total_amount"))
+        .order_by("month")
+    )
 
+    # 集計結果を辞書に格納
+    monthly_category_map = {}
+
+    for item in monthly_category_data:
+        month_key = item["month"].strftime("%Y-%m")
+        category = item["category"]
+
+        if month_key not in monthly_category_map:
+            monthly_category_map[month_key] = {}
+
+        monthly_category_map[month_key][category] = item["total"] or 0
+
+    # 月別合計も作成
     monthly_trend = []
     current = six_months_ago
 
     for _ in range(6):
         key = current.strftime("%Y-%m")
 
+        category_amounts = {
+            value: monthly_category_map.get(key, {}).get(value, 0)
+            for value, label in Receipt.Category.choices
+        }
+
         monthly_trend.append(
             {
                 "month": key,
-                "total": monthly_totals.get(key, 0),
+                "total": sum(category_amounts.values()),
+                "category_totals": category_amounts,
             }
         )
 
